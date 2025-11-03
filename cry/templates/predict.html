@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crypto Price Analysis - Manual Entry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-blue-900 to-blue-800 min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8">
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
+            <h2 class="text-2xl font-bold mb-6">Manual Cryptocurrency Price Analysis</h2>
+            
+            <!-- Manual Data Entry Form -->
+            <form id="cryptoForm" class="space-y-4 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm mb-2">Current Price ($)</label>
+                        <input type="number" id="currentPriceInput" step="0.0001" required placeholder="Enter current price"
+                               class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Opening Price ($)</label>
+                        <input type="number" id="openPriceInput" step="0.0001" required placeholder="Enter opening price"
+                               class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">High Price ($)</label>
+                        <input type="number" id="highPriceInput" step="0.0001" required placeholder="Enter high price"
+                               class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Low Price ($)</label>
+                        <input type="number" id="lowPriceInput" step="0.0001" required placeholder="Enter low price"
+                               class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">24h Volume ($)</label>
+                        <input type="number" id="volumeInput" step="1" required placeholder="Enter 24h volume"
+                               class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Market Cap ($)</label>
+                        <input type="number" id="marketCapInput" step="1" required placeholder="Enter market cap"
+                               class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white">
+                    </div>
+                </div>
+                <button type="submit" 
+                        class="mt-4 px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-300">
+                    Calculate Analysis
+                </button>
+                <button type="reset" 
+                        class="mt-4 ml-4 px-6 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors duration-300">
+                    Clear Form
+                </button>
+            </form>
+
+            <!-- Chart Container -->
+            <div class="relative h-[400px] bg-white/5 rounded-xl p-4">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- Results Display -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">Current Price</h3>
+                    <p id="currentPrice" class="text-2xl font-bold">--</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">24h Change</h3>
+                    <p id="priceChange" class="text-2xl font-bold">--</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">24h Volume</h3>
+                    <p id="volume" class="text-2xl font-bold">--</p>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">Open/Close</h3>
+                    <p id="openClose" class="text-lg font-bold">--</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">High/Low</h3>
+                    <p id="highLow" class="text-lg font-bold">--</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">Market Cap</h3>
+                    <p id="marketCap" class="text-lg font-bold">--</p>
+                </div>
+            </div>
+            <div class="mt-4 bg-white/5 rounded-lg p-4">
+                <h3 class="text-gray-400 text-sm mb-2">Price Prediction</h3>
+                <p id="prediction" class="text-xl font-bold text-green-400">--</p>
+            </div>
+
+            <!-- Add Back Button -->
+            <div class="mt-8 text-center">
+                <a href="/" class="inline-flex items-center px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg text-white transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart = null;
+
+        function calculatePricePrediction(currentPrice, highPrice, lowPrice) {
+            const range = highPrice - lowPrice;
+            const momentum = (currentPrice - lowPrice) / range;
+            const prediction = currentPrice * (1 + (momentum - 0.5) * 0.1);
+            return Math.round(prediction * 100) / 100;
+        }
+
+        function updateUI(data) {
+            document.getElementById('currentPrice').textContent = `$${data.currentPrice.toLocaleString()}`;
+            document.getElementById('openClose').textContent = `$${data.openPrice.toLocaleString()} / $${data.currentPrice.toLocaleString()}`;
+            document.getElementById('highLow').textContent = `$${data.highPrice.toLocaleString()} / $${data.lowPrice.toLocaleString()}`;
+            document.getElementById('volume').textContent = `$${data.volume.toLocaleString()}`;
+            document.getElementById('marketCap').textContent = `$${data.marketCap.toLocaleString()}`;
+
+            const priceChange = ((data.currentPrice - data.openPrice) / data.openPrice * 100).toFixed(2);
+            const priceChangeElement = document.getElementById('priceChange');
+            priceChangeElement.textContent = `${priceChange}%`;
+            priceChangeElement.className = `text-2xl font-bold ${priceChange >= 0 ? 'text-green-400' : 'text-red-400'}`;
+
+            const prediction = calculatePricePrediction(data.currentPrice, data.highPrice, data.lowPrice);
+            document.getElementById('prediction').textContent = 
+                `Predicted: $${prediction.toLocaleString()} (${prediction > data.currentPrice ? '▲' : '▼'})`;
+
+            updateChart(data);
+        }
+
+        function updateChart(data) {
+            if (chart) {
+                chart.destroy();
+            }
+
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            const prices = [data.lowPrice, data.openPrice, data.currentPrice, data.highPrice];
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Low', 'Open', 'Current', 'High'],
+                    datasets: [{
+                        label: 'Price Range (USD)',
+                        data: prices,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                callback: (value) => `$${value.toLocaleString()}`
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('cryptoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const data = {
+                currentPrice: parseFloat(document.getElementById('currentPriceInput').value),
+                openPrice: parseFloat(document.getElementById('openPriceInput').value),
+                highPrice: parseFloat(document.getElementById('highPriceInput').value),
+                lowPrice: parseFloat(document.getElementById('lowPriceInput').value),
+                volume: parseFloat(document.getElementById('volumeInput').value),
+                marketCap: parseFloat(document.getElementById('marketCapInput').value)
+            };
+
+            updateUI(data);
+        });
+    </script>
+</body>
+</html>

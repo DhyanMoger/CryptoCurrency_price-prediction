@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home - Crypto Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-blue-900 to-blue-800 min-h-screen">
+    <nav class="bg-black/30 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-white text-xl font-bold">🚀 CryptoPredictor</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/home" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="/about" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">About</a>
+                    <a href="/logout" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-12">
+        <div class="text-center mb-16">
+            <h1 class="text-5xl font-bold text-white mb-4">Welcome to Crypto Predictor</h1>
+            <p class="text-xl text-blue-200">Advanced cryptocurrency price predictions powered by AI</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <!-- Prediction Card -->
+            <div class="group">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 hover:transform hover:scale-105 transition-all duration-300 border border-white/20">
+                    <div class="text-center mb-6">
+                        <i class="fas fa-chart-line text-4xl text-blue-400"></i>
+                        <h2 class="text-2xl font-bold text-white mt-4">Price Prediction</h2>
+                        <p class="text-blue-200 mt-2">Get instant price predictions using our ML model</p>
+                    </div>
+                    <a href="/predict" class="block text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                        Make Prediction
+                    </a>
+                </div>
+            </div>
+
+            <!-- Visualization Card -->
+            <div class="group">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 hover:transform hover:scale-105 transition-all duration-300 border border-white/20">
+                    <div class="text-center mb-6">
+                        <i class="fas fa-chart-bar text-4xl text-purple-400"></i>
+                        <h2 class="text-2xl font-bold text-white mt-4">Visualizations</h2>
+                        <p class="text-blue-200 mt-2">Explore detailed market analysis and trends</p>
+                    </div>
+                    <a href="/visualization" class="block text-center bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                        View Charts
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="mt-20 max-w-4xl mx-auto">
+            <h3 class="text-2xl font-bold text-white text-center mb-8">Key Features</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white/5 backdrop-blur-md p-6 rounded-xl border border-white/10">
+                    <i class="fas fa-robot text-2xl text-blue-400 mb-4"></i>
+                    <h4 class="text-lg font-semibold text-white mb-2">AI-Powered</h4>
+                    <p class="text-blue-200">Advanced machine learning algorithms for accurate predictions</p>
+                </div>
+                <div class="bg-white/5 backdrop-blur-md p-6 rounded-xl border border-white/10">
+                    <i class="fas fa-clock text-2xl text-green-400 mb-4"></i>
+                    <h4 class="text-lg font-semibold text-white mb-2">Real-time</h4>
+                    <p class="text-blue-200">Get instant predictions based on current market data</p>
+                </div>
+                <div class="bg-white/5 backdrop-blur-md p-6 rounded-xl border border-white/10">
+                    <i class="fas fa-chart-pie text-2xl text-purple-400 mb-4"></i>
+                    <h4 class="text-lg font-semibold text-white mb-2">Analytics</h4>
+                    <p class="text-blue-200">Comprehensive market analysis and visualizations</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-black/30 backdrop-blur-md mt-20">
+        <div class="max-w-7xl mx-auto py-6 px-4 text-center">
+            <p class="text-blue-200">© 2025 CryptoPredictor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+

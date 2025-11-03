@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crypto Price Visualization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-blue-900 to-blue-800 min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8">
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
+            <h2 class="text-2xl font-bold mb-6">Cryptocurrency Price Trends</h2>
+            
+            <!-- Coin Selection -->
+            <div class="mb-6">
+                <select id="coinSelect" class="w-full md:w-64 px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white focus:outline-none focus:border-blue-500">
+                    <option value="bitcoin">Bitcoin</option>
+                    <option value="ethereum">Ethereum</option>
+                    <option value="ripple">XRP</option>
+                    <option value="solana">Solana</option>
+                    <option value="cardano">Cardano</option>
+                </select>
+            </div>
+
+            <!-- Time Range Selection -->
+            <div class="mb-6">
+                <select id="timeRange" class="w-full md:w-64 px-4 py-2 rounded-lg bg-white/5 border border-white/20 text-white focus:outline-none focus:border-blue-500">
+                    <option value="1">24 Hours</option>
+                    <option value="7">7 Days</option>
+                    <option value="30">30 Days</option>
+                    <option value="90">90 Days</option>
+                </select>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loading" class="hidden">
+                <div class="flex items-center justify-center space-x-2">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                    <span>Loading data...</span>
+                </div>
+            </div>
+
+            <!-- Chart Container -->
+            <div class="relative h-[400px] bg-white/5 rounded-xl p-4">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- Current Price Info -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">Current Price</h3>
+                    <p id="currentPrice" class="text-2xl font-bold">--</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">24h Change</h3>
+                    <p id="priceChange" class="text-2xl font-bold">--</p>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <h3 class="text-gray-400 text-sm">24h Volume</h3>
+                    <p id="volume" class="text-2xl font-bold">--</p>
+                </div>
+            </div>
+
+            <a href="/home" class="inline-block mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-300">
+                ⬅ Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+    const API_BASE_URL = 'https://api.coingecko.com/api/v3';
+    const SUPPORTED_VS_CURRENCY = 'usd';
+    let chart = null;
+
+    async function fetchSupportedCoins() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/coins/list`);
+            const coins = await response.json();
+            return coins;
+        } catch (error) {
+            console.error('Error fetching supported coins:', error);
+            throw new Error('Unable to fetch supported coins');
+        }
+    }
+
+    function updatePriceInfo(data) {
+        try {
+            // Update current price
+            const currentPriceElement = document.getElementById('currentPrice');
+            currentPriceElement.textContent = `$${data.usd.toLocaleString()}`;
+
+            // Update 24h price change with color
+            const priceChangeElement = document.getElementById('priceChange');
+            const changeValue = data.usd_24h_change.toFixed(2);
+            priceChangeElement.textContent = `${changeValue}%`;
+            priceChangeElement.className = `text-2xl font-bold ${
+                changeValue >= 0 ? 'text-green-400' : 'text-red-400'
+            }`;
+
+            // Update 24h volume
+            const volumeElement = document.getElementById('volume');
+            volumeElement.textContent = `$${Math.round(data.usd_24h_vol).toLocaleString()}`;
+
+        } catch (error) {
+            console.error('Error updating price info:', error);
+            throw new Error('Failed to update price information');
+        }
+    }
+
+    async function fetchCryptoData() {
+        const coin = document.getElementById('coinSelect').value;
+        const days = document.getElementById('timeRange').value;
+        const loading = document.getElementById('loading');
+
+        try {
+            loading.classList.remove('hidden');
+            
+            // Fetch market data using the recommended endpoint
+            const marketResponse = await fetch(
+                `${API_BASE_URL}/coins/${coin}/market_chart?vs_currency=${SUPPORTED_VS_CURRENCY}&days=${days}&interval=daily`
+            );
+
+            if (!marketResponse.ok) {
+                throw new Error(`HTTP error! status: ${marketResponse.status}`);
+            }
+
+            const marketData = await marketResponse.json();
+
+            // Fetch current market data using markets endpoint
+            const currentDataResponse = await fetch(
+                `${API_BASE_URL}/coins/markets?vs_currency=${SUPPORTED_VS_CURRENCY}&ids=${coin}&order=market_cap_desc&per_page=1&page=1&sparkline=false`
+            );
+
+            if (!currentDataResponse.ok) {
+                throw new Error(`HTTP error! status: ${currentDataResponse.status}`);
+            }
+
+            const currentData = await currentDataResponse.json();
+            const coinData = currentData[0];
+
+            if (!coinData) {
+                throw new Error('Invalid response from API');
+            }
+
+            // Update UI with current data
+            updatePriceInfo({
+                usd: coinData.current_price,
+                usd_24h_change: coinData.price_change_percentage_24h,
+                usd_24h_vol: coinData.total_volume
+            });
+
+            // Format historical data for chart
+            if (Array.isArray(marketData.prices) && marketData.prices.length > 0) {
+                const prices = marketData.prices.map(price => ({
+                    x: new Date(price[0]),
+                    y: price[1]
+                }));
+                updateChart(prices, coinData.name);
+            } else {
+                throw new Error('No price data available');
+            }
+
+        } catch (error) {
+            handleError(error);
+        } finally {
+            loading.classList.add('hidden');
+        }
+    }
+
+    function updateChart(prices, coinName) {
+        if (chart) {
+            chart.destroy();
+        }
+
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: `${coinName} Price (USD)`,
+                    data: prices,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: {
+                            unit: 'day',
+                            displayFormats: {
+                                day: 'MMM D',
+                                hour: 'MMM D, ha'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            maxTicksLimit: 8
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            callback: (value) => `$${value.toLocaleString()}`
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: (context) => `Price: $${context.parsed.y.toLocaleString()}`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function handleError(error) {
+        console.error('Error:', error);
+        
+        const errorMessage = document.createElement('div');
+        errorMessage.className = 'bg-red-500/20 text-red-300 p-4 rounded-lg mt-4';
+        errorMessage.innerHTML = `
+            <p class="font-bold">Error fetching data:</p>
+            <p>${error.message || 'API rate limit reached. Please try again in a minute.'}</p>
+        `;
+        
+        const oldError = document.querySelector('.bg-red-500\\/20');
+        if (oldError) oldError.remove();
+        
+        document.querySelector('.container').appendChild(errorMessage);
+
+        // Reset UI elements
+        document.getElementById('currentPrice').textContent = '--';
+        document.getElementById('priceChange').textContent = '--';
+        document.getElementById('volume').textContent = '--';
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', fetchCryptoData);
+    document.getElementById('coinSelect').addEventListener('change', fetchCryptoData);
+    document.getElementById('timeRange').addEventListener('change', fetchCryptoData);
+    </script>
+</body>
+</html>
+    

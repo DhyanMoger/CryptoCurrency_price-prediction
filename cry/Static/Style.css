@@ -1,0 +1,198 @@
+:root {
+  --primary-color: #2563eb;
+  --secondary-color: #1e40af;
+  --background-color: #f8fafc;
+  --text-color: #1e293b;
+  --card-bg: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.6;
+  background: url('../static/logo2.jpg') no-repeat center center fixed;
+  background-size: cover;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3 {
+    text-align: center;
+    color: #001f3f;
+}
+
+h1 {
+  color: var(--primary-color);
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+h4 {
+  color: var(--secondary-color);
+  font-size: 1.5rem;
+  margin: 2rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--primary-color);
+}
+
+p {
+  margin: 1.5rem 0;
+  font-size: 1.1rem;
+  color: #4b5563;
+}
+
+.form-container, .home-container, .about-container {
+    width: 400px;
+    margin: 80px auto;
+    background: #cce5ff; /* Light Blue */
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 15px;
+    border: 1px solid #001f3f;
+    border-radius: 4px;
+}
+
+button, .home-btn {
+    width: 100%;
+    background: #001f3f;
+    color: #fff;
+    padding: 10px;
+    text-align: center;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    margin-top: 10px;
+}
+
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+button:hover, .home-btn:hover {
+    background: #003366;
+}
+
+.login-page {
+    background: url('../Static/logo3.jpg') no-repeat center center fixed;
+    background-size: cover;
+
+}
+
+.home-page, .about-page {
+    background: url('../static/logo3.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+.about-container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: var(--card-bg);
+  border-radius: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.graph-container {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #f1f5f9;
+  border-radius: 0.5rem;
+}
+
+img {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: 1rem auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+  display: block;
+}
+
+img:hover {
+  transform: scale(1.02);
+}
+
+strong {
+  display: block;
+  color: var(--primary-color);
+  font-size: 1.2rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.feature-highlight {
+  background: #e0f2fe;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 500;
+}
+
+.mt-4 {
+  margin-top: 2rem;
+  text-align: center;
+  color: var(--primary-color);
+}
+
+@media (max-width: 768px) {
+  .about-container {
+    margin: 1rem;
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center transition-all duration-300;
+  }
+  
+  .card {
+    @apply relative overflow-hidden;
+  }
+  
+  .form-input {
+    @apply rounded-lg border-gray-600 bg-white/5 focus:border-blue-400 focus:ring-blue-400;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
